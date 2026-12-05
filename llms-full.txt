@@ -321,7 +321,7 @@ the text outside them freely.
 ## Layout
 
 - `./` (3 files, top level): Build, test, and run tooling plus the Go module definition (module example.com/notes, Go 1.24) for a notes program. ([card](ai-docs/cards/root.md))
-- `.github/` (1 file): GitHub Actions workflow that runs the docnevis/docnevis action to check and fix documentation on pull requests and pushes to main. ([card](ai-docs/cards/github.md))
+- `.github/` (2 files): GitHub Actions workflow that runs the docnevis/docnevis action to check and fix documentation on pull requests and pushes to main. ([card](ai-docs/cards/github.md))
 - `cmd/` (2 files): Entry point for the `notes` HTTP server binary. ([card](ai-docs/cards/cmd.md))
 - `internal/api/` (4 files): HTTP JSON API layer for the notes service. ([card](ai-docs/cards/internal-api.md))
 - `internal/notes/` (2 files): Pure domain logic for notes in package note (directory internal/notes/): the Note, Draft, and Patch types, validation and normalization of titles, bodies, and... ([card](ai-docs/cards/internal-notes.md))
@@ -404,6 +404,7 @@ GitHub Actions workflow that runs the docnevis/docnevis action to check and fix 
 ## Key files
 
 - `.github/workflows/docs.yml`: Only file in this module. Defines the Docs workflow: triggers, permissions, concurrency group, checkout (actions/checkout@v7), and the docnevis action invocation with mode and fail-on chosen per event, targeting docs repo docnevis/sample-go-docs.
+- `.github/dependabot.yml`: Weekly Dependabot config (github-actions ecosystem, directory /) that opens pull requests when an Action this repository uses, such as docnevis, has a new release.
 
 ## Public surface
 
@@ -416,12 +417,12 @@ GitHub Actions workflow that runs the docnevis/docnevis action to check and fix 
 
 ## How it works
 
-The job checks out the repo with fetch-depth 0 so the action can diff a pull request against its base. It then runs docnevis/docnevis@v1 with ANTHROPIC_API_KEY from secrets. It also passes docs-repository docnevis/sample-go-docs and docs-token from the DOCS_TOKEN secret, so fixes are written to that separate docs repository. On pull_request events the action runs in report mode and fails the job if any docs need attention. On push to main it runs in pr mode with fail-on never, so it opens or updates a pull request containing doc fixes and does not fail the run. The job holds contents: write and pull-requests: write permissions. A concurrency group keyed on github.ref allows one run per branch: on pull_request, a new run cancels the one in progress, while on push a newer run waits and replaces an older waiting run.
+The job checks out the repo with fetch-depth 0 so the action can diff a pull request against its base. It then runs docnevis/docnevis@v0.1.0 with ANTHROPIC_API_KEY from secrets. It also passes docs-repository docnevis/sample-go-docs and docs-token from the DOCS_TOKEN secret, so fixes are written to that separate docs repository. On pull_request events the action runs in report mode and fails the job if any docs need attention. On push to main it runs in pr mode with fail-on never, so it opens or updates a pull request containing doc fixes and does not fail the run. The job holds contents: write and pull-requests: write permissions. A concurrency group keyed on github.ref allows one run per branch: on pull_request, a new run cancels the one in progress, while on push a newer run waits and replaces an older waiting run.
 
 ## Watch out for
 
 - Changing the mode or fail-on expressions changes both reporting and whether PRs get blocked; pull_request runs fail on any doc finding.
-- docnevis/docnevis is pinned to @v1, so upstream changes published under that ref affect this workflow without a change here.
+- docnevis/docnevis is pinned to @v0.1.0, so moving to a newer release requires editing this file. Dependabot (.github/dependabot.yml) opens weekly pull requests for new Action releases.
 - actions/checkout must keep fetch-depth: 0 for pull-request comparison against the base branch to work.
 - The job needs the ANTHROPIC_API_KEY and DOCS_TOKEN repository secrets; without them the action lacks credentials or cannot access the docs repository.
 - docs-repository is hardcoded to docnevis/sample-go-docs; changing the target docs repo means editing this file and checking DOCS_TOKEN's access to it.
