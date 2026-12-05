@@ -6,13 +6,13 @@ the text outside them freely.
 
 ## Overview
 
-<!-- docnevis:begin id=agents-overview source=5d31b4eb65a2f9e6 -->
+<!-- docnevis:begin id=agents-overview source=5ae0f10f9f060f02 -->
 `notes` is a small Go (1.24) HTTP service that stores notes and serves them as JSON. It supports creating, listing, updating and deleting notes and attaching tags, through routes such as `GET /notes`, `GET /notes/{id}`, `GET /notes/pinned`, `GET /notes/{id}/tags`, `POST /notes`, `PATCH /notes/{id}`, `DELETE /notes/{id}`, `GET /labels`, `GET /version` and `GET /healthz`. Notes are persisted through a pluggable `Store` interface: `store.OpenFile` keeps them in a JSON file given by `-data`/`NOTES_DATA`, otherwise `store.NewMemory` keeps them in memory only. The HTTP handler is built by `api.New` from the store and a logger, and the binary's entry point is `./cmd/notes`. Flags include `-addr`, `-data`, `-log-format`, `-log-level`, `-read-timeout` and `-shutdown-timeout`; invalid configuration exits with status 2, and a graceful shutdown happens on SIGINT/SIGTERM.
 <!-- docnevis:end -->
 
 ## Commands
 
-<!-- docnevis:begin id=agents-commands source=5d31b4eb65a2f9e6 -->
+<!-- docnevis:begin id=agents-commands source=5ae0f10f9f060f02 -->
 - `make build`: Build binary to bin/notes
 - `make test`: Run all tests
 - `make race`: Run tests with race detector
