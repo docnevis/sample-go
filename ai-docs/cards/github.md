@@ -1,7 +1,7 @@
 ---
 module: .github/
 files: 2
-source: e597648294acc37b
+source: 802c1803bdab0029
 generated_by: DocNevis (claude-haiku-5-5)
 ---
 
@@ -27,12 +27,12 @@ GitHub Actions workflow that runs the docnevis/docnevis action to check and fix 
 
 ## How it works
 
-The job checks out the repo with fetch-depth 0 so the action can diff a pull request against its base. It then runs docnevis/docnevis@v0.1.0 with ANTHROPIC_API_KEY from secrets. It also passes docs-repository docnevis/sample-go-docs and docs-token from the DOCS_TOKEN secret, so fixes are written to that separate docs repository. On pull_request events the action runs in report mode and fails the job if any docs need attention. On push to main it runs in pr mode with fail-on never, so it opens or updates a pull request containing doc fixes and does not fail the run. The job holds contents: write and pull-requests: write permissions. A concurrency group keyed on github.ref allows one run per branch: on pull_request, a new run cancels the one in progress, while on push a newer run waits and replaces an older waiting run.
+The job checks out the repo with fetch-depth 0 so the action can diff a pull request against its base. It then runs docnevis/docnevis@v0.1.1 with ANTHROPIC_API_KEY from secrets. It also passes docs-repository docnevis/sample-go-docs and docs-token from the DOCS_TOKEN secret, so fixes are written to that separate docs repository. On pull_request events the action runs in report mode and fails the job if any docs need attention. On push to main it runs in pr mode with fail-on never, so it opens or updates a pull request containing doc fixes and does not fail the run. The job holds contents: write and pull-requests: write permissions. A concurrency group keyed on github.ref allows one run per branch: on pull_request, a new run cancels the one in progress, while on push a newer run waits and replaces an older waiting run.
 
 ## Watch out for
 
 - Changing the mode or fail-on expressions changes both reporting and whether PRs get blocked; pull_request runs fail on any doc finding.
-- docnevis/docnevis is pinned to @v0.1.0, so moving to a newer release requires editing this file. Dependabot (.github/dependabot.yml) opens weekly pull requests for new Action releases.
+- docnevis/docnevis is pinned to @v0.1.1, so moving to a newer release requires editing this file. Dependabot (.github/dependabot.yml) opens weekly pull requests for new Action releases.
 - actions/checkout must keep fetch-depth: 0 for pull-request comparison against the base branch to work.
 - The job needs the ANTHROPIC_API_KEY and DOCS_TOKEN repository secrets; without them the action lacks credentials or cannot access the docs repository.
 - docs-repository is hardcoded to docnevis/sample-go-docs; changing the target docs repo means editing this file and checking DOCS_TOKEN's access to it.
