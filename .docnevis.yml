@@ -1,0 +1,245 @@
+# DocNevis configuration (pages added by `docnevis generate`).
+
+version: 1
+code:
+  max_file_bytes: null
+docs:
+  repo: github.com/docnevis/sample-go-docs
+  branch: main
+  root: ./
+  extensions:
+  - .md
+  - .mdx
+  - .rst
+  - .adoc
+  - .txt
+  include: []
+llm:
+  providers:
+    claude:
+      type: anthropic
+      base_url: null
+      api_key_env: null
+      executable: null
+      timeout: 600.0
+      threads: null
+      input_tps: null
+      output_tps: null
+  route:
+    rules:
+      provider: claude
+      model: claude-opus-5-5
+      effort: high
+      max_tokens: 16000
+      max_input_tokens: null
+    write:
+      provider: claude
+      model: claude-opus-5-5
+      effort: medium
+      max_tokens: 16000
+      max_input_tokens: null
+    read:
+      provider: claude
+      model: claude-haiku-5-5
+      effort: low
+      max_tokens: 16000
+      max_input_tokens: null
+  privacy: allow-remote
+  budget:
+    max_usd_per_run: 2.0
+    max_tokens_per_run: null
+  cache: true
+fact_types:
+  api_route:
+    describe: An HTTP route registered on the server's router or mux, with its method, path pattern and
+      handler.
+    fields:
+    - name
+    - method
+    - path
+    - handler
+    - description
+    look_in:
+    - internal/api/server.go
+    field_help:
+      name: method plus path, e.g. 'GET /notes/{id}'
+      handler: the Go function or method that serves the route
+      description: what the endpoint does, including main status codes returned
+  cli_flag:
+    describe: A command-line flag defined with the flag package (flag.String, flag.Int, fs.StringVar,
+      etc.) for the notes binary.
+    fields:
+    - name
+    - type
+    - default
+    - env_var
+    - description
+    look_in:
+    - cmd/notes/main.go
+    field_help:
+      env_var: the environment variable that sets its default, if any
+      name: flag name without leading dash, e.g. 'data'
+      default: the value used when the user does not pass the flag
+      description: the usage string given to the flag definition
+  note_field:
+    describe: An exported field of the Note domain type, with its Go type, JSON tag and any validation
+      rule applied to it.
+    fields:
+    - name
+    - go_type
+    - json_name
+    - validation
+    look_in:
+    - internal/notes/note.go
+    field_help:
+      json_name: the key used in the JSON struct tag, or the field name if untagged
+      validation: constraints enforced on the field (e.g. required, max length), or empty
+  store_backend:
+    describe: An implementation of the store interface (or the interface itself) that persists notes,
+      with its constructor and persistence behavior.
+    fields:
+    - name
+    - constructor
+    - persistence
+    - description
+    look_in:
+    - internal/store/*.go
+    field_help:
+      constructor: the exported New... function used to create it
+      persistence: where data lives, e.g. 'in memory' or 'JSON file on disk'
+  make_target:
+    describe: A target declared in the Makefile with the command it runs.
+    fields:
+    - name
+    - command
+    - depends_on
+    look_in:
+    - Makefile
+    field_help:
+      command: the shell recipe the target runs
+      depends_on: prerequisite targets listed after the colon
+mappings:
+- docs: README.md
+  in: code
+  facts:
+  - cli_flag
+  managed:
+  - id: readme-cli-flag
+    template: table
+    fact_type: cli_flag
+    columns:
+    - header: Flag
+      value: '`{{ name }}`'
+    - header: Type
+      value: '{{ fields.type }}'
+    - header: Default
+      value: '{{ fields.default }}'
+    - header: Env var
+      value: '{{ fields.env_var }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+- docs: docs/api.md
+  facts:
+  - api_route
+  - note_field
+  managed:
+  - id: api-api-route
+    template: table
+    fact_type: api_route
+    columns:
+    - header: Method
+      value: '{{ fields.method }}'
+    - header: Path
+      value: '{{ fields.path }}'
+    - header: Handler
+      value: '{{ fields.handler }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  - id: api-note-field
+    template: table
+    fact_type: note_field
+    columns:
+    - header: Field
+      value: '`{{ name }}`'
+    - header: JSON name
+      value: '{{ fields.json_name }}'
+    - header: Go type
+      value: '{{ fields.go_type }}'
+    - header: Validation
+      value: '{{ fields.validation }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+- docs: docs/storage.md
+  facts:
+  - store_backend
+  - api_route
+  managed:
+  - id: storage-store-backend
+    template: table
+    fact_type: store_backend
+    columns:
+    - header: Name
+      value: '`{{ name }}`'
+    - header: Constructor
+      value: '{{ fields.constructor }}'
+    - header: Persistence
+      value: '{{ fields.persistence }}'
+    - header: Description
+      value: '{{ fields.description }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+- docs: docs/development.md
+  facts:
+  - make_target
+  managed:
+  - id: development-make-target
+    template: table
+    fact_type: make_target
+    columns:
+    - header: Target
+      value: '`{{ name }}`'
+    - header: Command
+      value: '{{ fields.command }}'
+    - header: Depends on
+      value: '{{ fields.depends_on }}'
+    item: '`{{ name }}`'
+    root: null
+    fence: null
+    order: name
+  display_names: {}
+recipes:
+  enabled: true
+  verify_changed: true
+ai_docs:
+  out: ai-docs/
+  agents_md: true
+  claude_md: true
+  llms_txt: true
+  llms_full: true
+  cards:
+    enabled: true
+    model: claude-haiku-5-5
+    provider: null
+    effort: null
+    per: module
+    max_tokens: 1500
+    max_module_files: 12
+delivery:
+  labels:
+  - documentation
+  - docnevis

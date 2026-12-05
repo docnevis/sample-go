@@ -1,0 +1,60 @@
+# DocNevis recipes: search rules written by AI and accepted only after they
+# reproduced the AI's verified facts exactly.
+# Re-learn with `docnevis recipes learn`.
+version: 1
+recipes:
+- fact_type: api_route
+  glob: '**/*.go'
+  pattern: \.(?:HandleFunc|Handle)\(\s*"(?P<name>(?P<method>[A-Z]+) (?P<path>/[^"]*))",\s*(?:\w+\.)?(?P<handler>\w+)\s*\)
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 94cf6c7694b3a894095e0fa1ca0fed263f6ae641
+    facts: 7
+    date: '2026-11-05'
+- fact_type: cli_flag
+  glob: cmd/notes/**/*.go
+  pattern: \b\w+\.(?:String|Int|Int64|Uint|Uint64|Bool|Float64|Duration)(?:Var\(&[\w.]+,|\()\s*"(?P<name>[^"]+)",\s*(?:envOr\(\w+,\s*"(?P<env_var>[^"]+)",\s*"(?P<default>[^"]*)"\)|\w+\("(?P<env_var>[^"]+)"\)(?P<default>)|"(?P<default>[^"]*)"|[^,\n]+),\s*"(?P<description>[^"]*)"\)
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 94cf6c7694b3a894095e0fa1ca0fed263f6ae641
+    facts: 4
+    date: '2026-11-05'
+- fact_type: note_field
+  glob: internal/notes/note.go
+  pattern: (?:^type Note struct \{|\G)\n\t(?P<name>[A-Z]\w*)[ \t]+(?P<go_type>\S+)[ \t]+`json:"(?P<json_name>[^",]*)[^`\n]*`[ \t]*$
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 606128a363f92188ef0e2a0c10bef507bf12f984
+    facts: 7
+    date: '2026-11-08'
+- fact_type: store_backend
+  glob: internal/store/*.go
+  pattern: ^type (?P<name>[A-Z]\w*) interface \{
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 94cf6c7694b3a894095e0fa1ca0fed263f6ae641
+    facts: 3
+    date: '2026-11-05'
+- fact_type: store_backend
+  glob: internal/store/*.go
+  pattern: ^type (?P<name>[A-Z]\w*) struct \{(?:\n\t[^\n]*?)*?\n\t\w+\s+sync\.(?:RW)?Mutex\b
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 94cf6c7694b3a894095e0fa1ca0fed263f6ae641
+    facts: 3
+    date: '2026-11-05'
+- fact_type: make_target
+  glob: Makefile
+  pattern: ^(?P<name>[A-Za-z0-9_.-]+):(?![=:])[ \t]*(?P<depends_on>[^\n#]*?)[ \t]*$(?:\n\t(?P<command>[^\n]*(?:\n\t[^\n]*)*))?
+  exclude:
+    name: \..*
+  written_by: claude-opus-5-5
+  verified:
+    commit: a2c98a5741ebdf8a204e03cf59b7c771a0b0c825
+    facts: 9
+    date: '2026-11-08'
