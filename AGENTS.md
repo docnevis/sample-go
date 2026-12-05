@@ -6,13 +6,13 @@ the text outside them freely.
 
 ## Overview
 
-<!-- docnevis:begin id=agents-overview source=043286853a3b3d6f -->
+<!-- docnevis:begin id=agents-overview source=2f9df1b5cb74a5d8 -->
 `notes` is a small Go (1.24) HTTP service that stores notes and serves them as JSON. It supports creating, listing, updating and deleting notes and attaching tags, through routes such as `GET /notes`, `GET /notes/{id}`, `GET /notes/pinned`, `GET /notes/{id}/tags`, `POST /notes`, `PATCH /notes/{id}`, `DELETE /notes/{id}`, `GET /labels`, `GET /version` and `GET /healthz`. Notes are persisted through a pluggable `Store` interface: `store.OpenFile` keeps them in a JSON file given by `-data`/`NOTES_DATA`, otherwise `store.NewMemory` keeps them in memory only. The HTTP handler is built by `api.New` from the store and a logger, and the binary's entry point is `./cmd/notes`. Flags include `-addr`, `-data`, `-log-format`, `-log-level`, `-read-timeout` and `-shutdown-timeout`; invalid configuration exits with status 2, and a graceful shutdown happens on SIGINT/SIGTERM.
 <!-- docnevis:end -->
 
 ## Commands
 
-<!-- docnevis:begin id=agents-commands source=043286853a3b3d6f -->
+<!-- docnevis:begin id=agents-commands source=2f9df1b5cb74a5d8 -->
 - `make build`: Build binary to bin/notes
 - `make test`: Run all tests
 - `make race`: Run tests with race detector
@@ -31,7 +31,7 @@ the text outside them freely.
 
 <!-- docnevis:begin id=agents-layout -->
 - `./` (3 files, top level): Build, test, and run tooling plus the Go module definition (module example.com/notes, Go 1.24) for a notes program. ([card](ai-docs/cards/root.md))
-- `.github/` (1 file): GitHub Actions workflow that runs the docnevis/docnevis action to check and fix documentation on pull requests and pushes to main. ([card](ai-docs/cards/github.md))
+- `.github/` (2 files): GitHub Actions workflow that runs the docnevis/docnevis action to check and fix documentation on pull requests and pushes to main. ([card](ai-docs/cards/github.md))
 - `cmd/` (2 files): Entry point for the `notes` HTTP server binary. ([card](ai-docs/cards/cmd.md))
 - `internal/api/` (4 files): HTTP JSON API layer for the notes service. ([card](ai-docs/cards/internal-api.md))
 - `internal/notes/` (2 files): Pure domain logic for notes in package note (directory internal/notes/): the Note, Draft, and Patch types, validation and normalization of titles, bodies, and... ([card](ai-docs/cards/internal-notes.md))
