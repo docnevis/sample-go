@@ -108,7 +108,8 @@ Input is normalized before it is validated:
 | DELETE | /notes/{id} | handleDeleteNote | Deletes the note with the given id and returns 204 No Content. |
 | GET | /healthz | handleHealth | Liveness probe that returns 200 with a status of ok while the process can serve requests. |
 | GET | /labels | handleListTags | Returns all tags as a JSON object with a "tags" key and 200 OK. |
-| GET | /notes | handleListNotes | Lists notes, filtered by the tag, q, sort, pinned, offset, and limit query parameters, and returns 200 OK; invalid offset, limit, or pinned values produce an error response. |
+| GET | /notes | handleListNotes | Lists notes filtered by tag, q, pinned and paged by offset and limit, returning 200 with the page or 400 for invalid query parameters. |
+| GET | /notes/count | handleCountNotes | Returns {"count": n} with the number of notes matching the same filters as GET /notes, returning 200 or 400 for invalid query parameters. |
 | GET | /notes/pinned | handlePinnedNotes | Lists only pinned notes as a page with HTTP 200. |
 | GET | /notes/{id} | handleGetNote | Returns the note with the given id as JSON with 200 OK. |
 | GET | /notes/{id}/tags | handleNoteTags | Returns the tags of the note with the given id as JSON with HTTP 200, or an error status if the note is not found. |
@@ -301,7 +302,7 @@ the text outside them freely.
 
 ## Overview
 
-`notes` is a small Go (1.24) HTTP service that stores notes and serves them as JSON. It supports creating, listing, updating and deleting notes and attaching tags, through routes such as `GET /notes`, `GET /notes/{id}`, `GET /notes/pinned`, `GET /notes/{id}/tags`, `POST /notes`, `PATCH /notes/{id}`, `DELETE /notes/{id}`, `GET /labels`, `GET /version` and `GET /healthz`. Notes are persisted through a pluggable `Store` interface: `store.OpenFile` keeps them in a JSON file given by `-data`/`NOTES_DATA`, otherwise `store.NewMemory` keeps them in memory only. The HTTP handler is built by `api.New` from the store and a logger, and the binary's entry point is `./cmd/notes`. Flags include `-addr`, `-data`, `-log-format`, `-log-level`, `-read-timeout` and `-shutdown-timeout`; invalid configuration exits with status 2, and a graceful shutdown happens on SIGINT/SIGTERM.
+`notes` is a small Go (1.24) HTTP service that stores notes and serves them as JSON. It supports creating, listing, updating and deleting notes and attaching tags, through routes such as `GET /notes`, `GET /notes/{id}`, `GET /notes/pinned`, `GET /notes/count`, `GET /notes/{id}/tags`, `POST /notes`, `PATCH /notes/{id}`, `DELETE /notes/{id}`, `GET /labels`, `GET /version` and `GET /healthz`. Notes are persisted through a pluggable `Store` interface: `store.OpenFile` keeps them in a JSON file given by `-data`/`NOTES_DATA`, otherwise `store.NewMemory` keeps them in memory only. The HTTP handler is built by `api.New` from the store and a logger, and the binary's entry point is `./cmd/notes`. Flags include `-addr`, `-data`, `-log-format`, `-log-level`, `-read-timeout` and `-shutdown-timeout`; invalid configuration exits with status 2, and a graceful shutdown happens on SIGINT/SIGTERM.
 
 ## Commands
 
@@ -329,8 +330,8 @@ the text outside them freely.
 
 ## What the code defines
 
-- **api_route** (10): An HTTP route registered on the server's router or mux, with its method, path pattern and handler. Documented in `docs/api.md`, `docs/storage.md`.
-  `DELETE /notes/{id}`, `GET /healthz`, `GET /labels`, `GET /notes`, `GET /notes/pinned`, `GET /notes/{id}`, `GET /notes/{id}/tags`, `GET /version`, `PATCH /notes/{id}`, `POST /notes`
+- **api_route** (11): An HTTP route registered on the server's router or mux, with its method, path pattern and handler. Documented in `docs/api.md`, `docs/storage.md`.
+  `DELETE /notes/{id}`, `GET /healthz`, `GET /labels`, `GET /notes`, `GET /notes/count`, `GET /notes/pinned`, `GET /notes/{id}`, `GET /notes/{id}/tags`, `GET /version`, `PATCH /notes/{id}`, `POST /notes`
 - **cli_flag** (6): A command-line flag defined with the flag package (flag.String, flag.Int, fs.StringVar, etc.) for the notes binary. Documented in `README.md`.
   `addr`, `data`, `log-format`, `log-level`, `read-timeout`, `shutdown-timeout`
 - **note_field** (7): An exported field of the Note domain type, with its Go type, JSON tag and any validation rule applied to it. Documented in `docs/api.md`.
@@ -475,7 +476,7 @@ HTTP JSON API layer for the notes service. It registers the health, version, not
 
 ## Key files
 
-- `internal/api/server.go`: Server type, Version variable, New() which builds the http.NewServeMux routes and middleware chain, all handlers (including handleHealth, handleVersion, handlePinnedNotes and handleNoteTags), and query-string parsing (parseListQuery).
+- `internal/api/server.go`: Server type, Version variable, New() which builds the http.NewServeMux routes and middleware chain, all handlers (including handleHealth, handleVersion, handlePinnedNotes, handleCountNotes and handleNoteTags), and query-string parsing (parseListQuery).
 - `internal/api/respond.go`: writeJSON, decodeJSON (content-type check, size cap, strict decoding), describeDecodeError, and writeError, which maps errors to status codes.
 - `internal/api/middleware.go`: logRequests (access log via statusRecorder) and recoverPanics (converts panics to a 500 JSON response).
 - `internal/api/server_test.go`: End-to-end tests through the handler using an in-memory store; the reference for expected status codes and messages, including TestVersion, TestNoteLifecycle (pinned and tags routes) and TestListNotes.
@@ -486,13 +487,13 @@ HTTP JSON API layer for the notes service. It registers the health, version, not
 - (*Server).ServeHTTP
 - MaxRequestBodyBytes constant (1 << 20 bytes)
 - Version package variable (default dev, meant to be set by release builds with -ldflags; reported by GET /version)
-- Routes: GET /healthz, GET /version, GET /notes, POST /notes, GET /notes/pinned, GET /notes/{id}, GET /notes/{id}/tags, PATCH /notes/{id}, DELETE /notes/{id}, GET /labels
+- Routes: GET /healthz, GET /version, GET /notes, POST /notes, GET /notes/pinned, GET /notes/count, GET /notes/{id}, GET /notes/{id}/tags, PATCH /notes/{id}, DELETE /notes/{id}, GET /labels
 - Error body shape: errorResponse {error, field omitted when empty}
 - Query params on GET /notes: tag, q, sort, offset, limit, pinned
 
 ## How it works
 
-New builds an http.NewServeMux with the ten routes and wraps it as recoverPanics(logRequests(mux)); ServeHTTP delegates to that chain. Handlers call the store.Store methods and send results with writeJSON; GET /version returns the Version variable and GET /healthz returns a fixed ok status. GET /notes/pinned calls store.List with only Pinned set to true, so it ignores the other query parameters that GET /notes accepts. GET /notes/{id}/tags loads the whole note via store.Get and returns only its Tags wrapped in a tags object. Request bodies go through decodeJSON, which rejects non-JSON Content-Type, caps size with MaxRequestBodyBytes, disallows unknown fields, and requires exactly one object. writeError picks the status: note.ValidationError gives 422 with a field, requestError gives its own status, note.ErrNotFound gives 404, and anything else is logged and returned as a generic 500.
+New builds an http.NewServeMux with the eleven routes and wraps it as recoverPanics(logRequests(mux)); ServeHTTP delegates to that chain. Handlers call the store.Store methods and send results with writeJSON; GET /version returns the Version variable and GET /healthz returns a fixed ok status. GET /notes/pinned calls store.List with only Pinned set to true, so it ignores the other query parameters that GET /notes accepts. GET /notes/count takes the same filters as GET /notes via parseListQuery and returns only the page Total as {"count": n}. GET /notes/{id}/tags loads the whole note via store.Get and returns only its Tags wrapped in a tags object. Request bodies go through decodeJSON, which rejects non-JSON Content-Type, caps size with MaxRequestBodyBytes, disallows unknown fields, and requires exactly one object. writeError picks the status: note.ValidationError gives 422 with a field, requestError gives its own status, note.ErrNotFound gives 404, and anything else is logged and returned as a generic 500.
 
 ## Watch out for
 
@@ -507,6 +508,7 @@ New builds an http.NewServeMux with the ten routes and wraps it as recoverPanics
 - Routing 404 and 405 come from the mux defaults; the tests rely on them.
 - Version defaults to dev, so release binaries report dev unless the -ldflags -X flag sets api.Version at build time.
 - GET /notes/pinned is a literal path that the mux matches ahead of GET /notes/{id}, so a note whose id is 'pinned' cannot be fetched through GET /notes/{id}.
+- GET /notes/count is a literal path that the mux matches ahead of GET /notes/{id}, so a note whose id is 'count' cannot be fetched through GET /notes/{id}.
 - GET /notes/pinned does not honour sort, offset, limit, tag or q; changing those requires changing handlePinnedNotes, not parseListQuery.
 
 
