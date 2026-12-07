@@ -169,6 +169,19 @@ func TestListNotes(t *testing.T) {
 		{"/notes?pinned=false&limit=1", []string{"Gamma"}, 2},
 		{"/notes?offset=2", []string{"Alpha"}, 3},
 	}
+	for target, want := range map[string]int{
+		"/notes/count":               3,
+		"/notes/count?tag=x":         2,
+		"/notes/count?pinned=true":   1,
+		"/notes/count?q=nothing":     0,
+		"/notes/count?limit=1&tag=x": 2,
+	} {
+		response := f.do(http.MethodGet, target, "")
+		expectStatus(t, response, http.StatusOK)
+		if got := decode[map[string]int](t, response)["count"]; got != want {
+			t.Errorf("%s: count = %d, want %d", target, got, want)
+		}
+	}
 	for _, tc := range cases {
 		t.Run(tc.target, func(t *testing.T) {
 			response := f.do(http.MethodGet, tc.target, "")

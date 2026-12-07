@@ -34,6 +34,7 @@ func New(notes store.Store, logger *slog.Logger) *Server {
 	mux.HandleFunc("GET /notes", s.handleListNotes)
 	mux.HandleFunc("POST /notes", s.handleCreateNote)
 	mux.HandleFunc("GET /notes/pinned", s.handlePinnedNotes)
+	mux.HandleFunc("GET /notes/count", s.handleCountNotes)
 	mux.HandleFunc("GET /notes/{id}", s.handleGetNote)
 	mux.HandleFunc("GET /notes/{id}/tags", s.handleNoteTags)
 	mux.HandleFunc("PATCH /notes/{id}", s.handleUpdateNote)
@@ -78,6 +79,22 @@ func (s *Server) handlePinnedNotes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, page)
+}
+
+// handleCountNotes answers {"count": n}: how many notes match the same filters as GET /notes
+// (tag, q, pinned), whatever the page size.
+func (s *Server) handleCountNotes(w http.ResponseWriter, r *http.Request) {
+	query, err := parseListQuery(r.URL.Query())
+	if err != nil {
+		s.writeError(w, r, err)
+		return
+	}
+	page, err := s.store.List(r.Context(), query)
+	if err != nil {
+		s.writeError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]int{"count": page.Total})
 }
 
 func (s *Server) handleCreateNote(w http.ResponseWriter, r *http.Request) {
