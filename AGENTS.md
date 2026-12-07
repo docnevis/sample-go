@@ -6,13 +6,13 @@ the text outside them freely.
 
 ## Overview
 
-<!-- docnevis:begin id=agents-overview source=5ae0f10f9f060f02 -->
-`notes` is a small Go (1.24) HTTP service that stores notes and serves them as JSON. It supports creating, listing, updating and deleting notes and attaching tags, through routes such as `GET /notes`, `GET /notes/{id}`, `GET /notes/pinned`, `GET /notes/{id}/tags`, `POST /notes`, `PATCH /notes/{id}`, `DELETE /notes/{id}`, `GET /labels`, `GET /version` and `GET /healthz`. Notes are persisted through a pluggable `Store` interface: `store.OpenFile` keeps them in a JSON file given by `-data`/`NOTES_DATA`, otherwise `store.NewMemory` keeps them in memory only. The HTTP handler is built by `api.New` from the store and a logger, and the binary's entry point is `./cmd/notes`. Flags include `-addr`, `-data`, `-log-format`, `-log-level`, `-read-timeout` and `-shutdown-timeout`; invalid configuration exits with status 2, and a graceful shutdown happens on SIGINT/SIGTERM.
+<!-- docnevis:begin id=agents-overview source=dc533ff43fcbaf2f -->
+`notes` is a small Go (1.24) HTTP service that stores notes and serves them as JSON. It supports creating, listing, updating and deleting notes and attaching tags, through routes such as `GET /notes`, `GET /notes/{id}`, `GET /notes/pinned`, `GET /notes/count`, `GET /notes/{id}/tags`, `POST /notes`, `PATCH /notes/{id}`, `DELETE /notes/{id}`, `GET /labels`, `GET /version` and `GET /healthz`. Notes are persisted through a pluggable `Store` interface: `store.OpenFile` keeps them in a JSON file given by `-data`/`NOTES_DATA`, otherwise `store.NewMemory` keeps them in memory only. The HTTP handler is built by `api.New` from the store and a logger, and the binary's entry point is `./cmd/notes`. Flags include `-addr`, `-data`, `-log-format`, `-log-level`, `-read-timeout` and `-shutdown-timeout`; invalid configuration exits with status 2, and a graceful shutdown happens on SIGINT/SIGTERM.
 <!-- docnevis:end -->
 
 ## Commands
 
-<!-- docnevis:begin id=agents-commands source=5ae0f10f9f060f02 -->
+<!-- docnevis:begin id=agents-commands source=dc533ff43fcbaf2f -->
 - `make build`: Build binary to bin/notes
 - `make test`: Run all tests
 - `make race`: Run tests with race detector
@@ -41,8 +41,8 @@ the text outside them freely.
 ## What the code defines
 
 <!-- docnevis:begin id=agents-facts -->
-- **api_route** (10): An HTTP route registered on the server's router or mux, with its method, path pattern and handler. Documented in `docs/api.md`, `docs/storage.md`.
-  `DELETE /notes/{id}`, `GET /healthz`, `GET /labels`, `GET /notes`, `GET /notes/pinned`, `GET /notes/{id}`, `GET /notes/{id}/tags`, `GET /version`, `PATCH /notes/{id}`, `POST /notes`
+- **api_route** (11): An HTTP route registered on the server's router or mux, with its method, path pattern and handler. Documented in `docs/api.md`, `docs/storage.md`.
+  `DELETE /notes/{id}`, `GET /healthz`, `GET /labels`, `GET /notes`, `GET /notes/count`, `GET /notes/pinned`, `GET /notes/{id}`, `GET /notes/{id}/tags`, `GET /version`, `PATCH /notes/{id}`, `POST /notes`
 - **cli_flag** (6): A command-line flag defined with the flag package (flag.String, flag.Int, fs.StringVar, etc.) for the notes binary. Documented in `README.md`.
   `addr`, `data`, `log-format`, `log-level`, `read-timeout`, `shutdown-timeout`
 - **note_field** (7): An exported field of the Note domain type, with its Go type, JSON tag and any validation rule applied to it. Documented in `docs/api.md`.
