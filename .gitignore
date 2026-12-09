@@ -1,0 +1,6 @@
+# Build output and local data (make build, make run)
+/bin/
+/notes.json
+
+# DocNevis answer cache (local only)
+.docnevis/cache/

@@ -1,0 +1,8 @@
+# Added by `docnevis init`: a pull request when an Action this repository uses (such as
+# DocNevis) has a new release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
